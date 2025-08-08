@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZamaTranscription</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Ícones Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+        }
+        body {
+            background-color: #f5f7ff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+        }
+        .result-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+            padding: 2.5rem;
+            margin: 2rem 0;
+        }
+        .section-card {
+            background: #f8f9fa;
+            border-left: 4px solid var(--primary-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .section-title {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .section-title i {
+            font-size: 1.5rem;
+        }
+        .badge-language {
+            background-color: #e9ecef;
+            color: #495057;
+            font-weight: 500;
+            padding: 0.35em 0.65em;
+            border-radius: 50rem;
+        }
+        .metadata {
+            display: flex;
+            gap: 1.5rem;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+        .metadata-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #6c757d;
+        }
+        .transcription-text {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 1.5rem;
+            white-space: pre-line;
+            line-height: 1.7;
+        }
+        .topic-card {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .topic-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.05);
+        }
+        .importance-badge {
+            background-color: #e6f7ff;
+            color: #0066cc;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .back-button:hover {
+            color: var(--secondary-color);
+        }
+        .file-info {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .file-icon {
+            font-size: 2rem;
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-4 py-lg-5">
+        <div class="text-center mb-4">
+            <img src="{{ url_for('static', filename='img/Zama.png') }}" alt="ZamaTranscription" style="height: 70px; margin-bottom: 1rem;">
+            <h1 class="h3 mb-0">ZamaTranscription</h1>
+        </div>
+        <a href="{{ url_for('index') }}" class="back-button">
+            <i class="bi bi-arrow-left"></i> Voltar para o início
+        </a>
+        
+        <div class="result-container">
+            <div class="file-info">
+                <i class="bi bi-file-earmark-music file-icon"></i>
+                <div>
+                    <h5 class="mb-1">{{ filename }}</h5>
+                    <div class="text-muted small">Processado em {{ result.processing_time }} segundos</div>
+                </div>
+            </div>
+
+            <!-- Seção de Transcrição -->
+            <div class="section-card">
+                <h2 class="section-title">
+                    <i class="bi bi-card-text"></i>
+                    Transcrição
+                </h2>
+                <div class="metadata">
+                    <div class="metadata-item">
+                        <i class="bi bi-globe"></i>
+                        <span>Idioma: <span class="badge-language">{{ result.transcription.language }}</span></span>
+                    </div>
+                    <div class="metadata-item">
+                        <i class="bi bi-graph-up"></i>
+                        <span>Confiança: {{ "%0.1f"|format(result.transcription.confidence * 100) }}%</span>
+                    </div>
+                    <div class="metadata-item">
+                        <i class="bi bi-clock"></i>
+                        <span>Duração: {{ result.transcription.duration }} segundos</span>
+                    </div>
+                </div>
+                <div class="transcription-text">
+                    {{ result.transcription.text }}
+                </div>
+            </div>
+
+            <!-- Seção de Resumo -->
+            {% if result.summary %}
+            <div class="section-card">
+                <h2 class="section-title">
+                    <i class="bi bi-journal-text"></i>
+                    Resumo
+                </h2>
+                <div class="transcription-text">
+                    {{ result.summary }}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Seção de Tópicos com Timestamps -->
+            {% if result.topics %}
+            <div class="section-card">
+                <h2 class="section-title">
+                    <i class="bi bi-tags"></i>
+                    Tópicos Abordados
+                </h2>
+                <div class="list-group">
+                    {% for topic in result.topics %}
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{ topic.title }}</h6>
+                            <small class="text-muted">{{ '%02d:%02d' | format(loop.index, (loop.index * 5) % 60) }}</small>
+                        </div>
+                        <p class="mb-1">{{ topic.description }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Seção de Decisões -->
+            {% if result.decisions %}
+            <div class="section-card">
+                <h2 class="section-title">
+                    <i class="bi bi-clipboard-check"></i>
+                    Decisões
+                </h2>
+                <div class="list-group">
+                    {% for decision in result.decisions %}
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{ decision.decision }}</h6>
+                            <span class="badge bg-{{ 'success' if decision.status == 'Concluído' else 'warning' }} rounded-pill">
+                                {{ decision.status }}
+                            </span>
+                        </div>
+                        <div class="d-flex w-100 justify-content-between">
+                            <small class="text-muted">
+                                <i class="bi bi-person"></i> {{ decision.responsible if decision.responsible else 'Responsável não definido' }}
+                            </small>
+                            {% if decision.deadline %}
+                            <small class="text-muted">
+                                <i class="bi bi-calendar"></i> {{ decision.deadline }}
+                            </small>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="text-center mt-5">
+                <a href="{{ url_for('index') }}" class="btn btn-primary">
+                    <i class="bi bi-arrow-left"></i> Transcrever outro áudio
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <footer class="text-center py-4 text-muted">
+        <p class="mb-0">© 2025 ZamaTranscription. Todos os direitos reservados.</p>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
